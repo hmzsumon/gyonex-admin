@@ -3,6 +3,16 @@
 const nextConfig = {
   reactStrictMode: false,
 
+  // Pin production builds to the migrated API, including hosted build variables.
+  ...(process.env.NODE_ENV === "production"
+    ? {
+        env: {
+          NEXT_PUBLIC_API_URL: "https://gyonex-api-4cd48039d86f.herokuapp.com/api/v1",
+          NEXT_PUBLIC_API_BASE: "https://gyonex-api-4cd48039d86f.herokuapp.com",
+        },
+      }
+    : {}),
+
   // ── keep your Sass & rewrites ──────────────────────────────
   sassOptions: {
     additionalData: `$var: red;`,
@@ -12,7 +22,7 @@ const nextConfig = {
       {
         source: "/api/v1/:path*",
         destination:
-          "https://gyonex-38be329903dc.herokuapp.com/api/v1/:path*",
+          "https://gyonex-api-4cd48039d86f.herokuapp.com/api/v1/:path*",
       },
     ];
   },
