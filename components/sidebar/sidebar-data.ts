@@ -158,6 +158,9 @@ export const NAV_ITEMS: NavItem[] = [
     section: "bottom",
   },
   {
+    key: "rank-salary", label: "Rank & Salary", icon: Landmark, href: "/rank-salary",
+  },
+  {
     key: "support",
     label: "Support",
     icon: LifeBuoy,
