@@ -112,7 +112,7 @@ export default function AdminUserDetailsPage() {
             <div className="flex items-center gap-2">
               <h1 className="text-sm font-semibold">Verify Code:</h1>
               <h1 className="text-sm font-semibold">
-                {user.verify_code ?? "-"}
+                {"Private"}
               </h1>
             </div>
           </div>
@@ -186,7 +186,7 @@ export default function AdminUserDetailsPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div>
               <UserPropertyItem label="Name" value={user.name} />
-              <UserCredentials key={user._id} id={user._id} email={user.email} password={user.text_password} />
+              <UserCredentials key={user._id} id={user._id} email={user.email} password="" />
               <UserPropertyItem label="Phone" value={user.phone} />
               <UserPropertyItem label="Country" value={user.country} />
               <UserPropertyItem label="Customer ID" value={user.customerId} />

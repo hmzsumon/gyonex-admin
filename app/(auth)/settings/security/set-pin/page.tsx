@@ -6,9 +6,17 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 
+import {apiSlice} from "@/redux/features/api/apiSlice";
+const verification=apiSlice.injectEndpoints({endpoints:b=>({
+  requestPinCode:b.mutation<unknown,string>({query:email=>({url:"/send-otp-to-email",method:"POST",body:{email}})}),
+  confirmPinCode:b.mutation<unknown,{email:string;otp:string}>({query:body=>({url:"/verify-otp",method:"POST",body:{...body,context:"set_new_pin"}})})
+})});
 export default function SetPinPage() {
   const { user } = useSelector((state: any) => state.auth);
-  const hasPin = !!user?.securityPin;
+  const hasPin = !!user?.hasSecurityPin;
+  const [code,setCode]=useState("");
+  const [request,requestState]=verification.useRequestPinCodeMutation();
+  const [verify,verifyState]=verification.useConfirmPinCodeMutation();
 
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
@@ -40,6 +48,8 @@ export default function SetPinPage() {
       const payload: { newPin: string; oldPin?: string } = { newPin };
       if (hasPin) payload.oldPin = currentPin;
 
+      await verify({email:user.email,otp:code}).unwrap();
+      setCode("");
       const res = await setSecurityPin(payload).unwrap();
       toast.success(res?.message || (hasPin ? "PIN changed" : "PIN set"));
       setCurrentPin("");
@@ -102,9 +112,14 @@ export default function SetPinPage() {
         />
       </label>
 
+      <button type="button" disabled={requestState.isLoading} onClick={async()=>{
+        try { await request(user.email).unwrap();toast.success("Code sent"); }
+        catch {toast.error("Unable to send code");}
+      }}>Send email code</button>
+      <input className="rounded bg-neutral-900 p-2 text-white" placeholder="Email code" inputMode="numeric" required value={code} onChange={e=>setCode(onlySixDigits(e.target.value))}/>
       <button
         type="submit"
-        disabled={isLoading}
+        disabled={isLoading||verifyState.isLoading||code.length!==6}
         className="w-full rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
       >
         {isLoading ? "Saving…" : hasPin ? "Change PIN" : "Save PIN"}

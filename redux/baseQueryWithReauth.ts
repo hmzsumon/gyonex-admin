@@ -1,3 +1,5 @@
+import {askChangeCode} from "./changeCode";
+import { challenge } from "./challenge";
 // ✅ baseQueryWithReauth.ts – RTK Query Auto-Refresh Access Token Middleware
 
 import baseUrl from "@/config/baseUrl";
@@ -22,7 +24,23 @@ export const baseQueryWithReauth: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  let result = await baseQuery(args, api, extraOptions);
+  const execute = async (code?:string) => {
+    try {
+      if(typeof args !== "string"){
+        const token=await challenge(args.url);
+        if(token||code){
+          const headers=new Headers(args.headers as HeadersInit);
+          if(token)headers.set("x-turnstile-token",token);
+          if(code)headers.set("x-change-code",code);
+          return baseQuery({...args,headers},api,extraOptions);
+        }
+      }
+      return baseQuery(args,api,extraOptions);
+    } catch {
+      return {error:{status:403,data:{message:"Verification failed. Please retry."}}};
+    }
+  };
+  let result = await execute();
 
   if (result.error && result.error.status === 401) {
     // 🔄 try to get new access token
@@ -32,7 +50,7 @@ export const baseQueryWithReauth: BaseQueryFn<
     if (refreshResult.data) {
       console.info("✅ Token refreshed. Retrying original request...");
       // ✅ retry original query
-      result = await baseQuery(args, api, extraOptions);
+      result = await execute();
     } else {
       // ❌ Refresh failed, log user out (optional)
       console.warn("Refresh token failed, forcing logout");
@@ -40,5 +58,10 @@ export const baseQueryWithReauth: BaseQueryFn<
     }
   }
 
+  if(result.error?.status===403 && (result.error.data as {code?:string})?.code==="CHANGE_CODE"){
+    const code=await askChangeCode();
+    if(code)return execute(code);
+    return {error:{status:403,data:{message:"Change cancelled",error:"Change cancelled"}}};
+  }
   return result;
 };

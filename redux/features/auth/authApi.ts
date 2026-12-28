@@ -342,7 +342,7 @@ export const authApi = apiSlice.injectEndpoints({
     /* ────────── send reset code by email (uses resendVerificationEmail controller) ────────── */
     sendResetCode: builder.mutation<{ message: string }, { email: string }>({
       query: (body) => ({
-        url: "/resend-verification-email",
+        url: "/request-password-reset",
         method: "POST",
         body,
       }),

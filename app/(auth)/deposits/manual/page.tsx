@@ -32,6 +32,7 @@ type PreviewData = {
 };
 
 type DepositPayload = {
+  approval?:{orderId:string;expires:number;proof:string};
   customerId: string;
   amount: number;
   note?: string;
@@ -94,7 +95,7 @@ export default function AdminManualDepositPage() {
       }).unwrap();
 
       setPreview(res);
-      setConfirmedPayload(payload);
+      setConfirmedPayload({...payload,approval:res.approval});
       toast.success("Preview loaded");
     } catch (err: any) {
       clearPreviewState();

@@ -41,6 +41,7 @@ type SingleResponse = {
 
 /* ────────── preview response ────────── */
 type PreviewRes = {
+  approval:{orderId:string;expires:number;proof:string};
   ok: boolean;
   user: {
     _id: string;
@@ -64,6 +65,7 @@ type PreviewRes = {
 };
 
 type CreateReq = {
+  approval?:PreviewRes["approval"];
   customerId: string;
   amount: number;
   note?: string;
@@ -186,7 +188,7 @@ export const depositApi = apiSlice.injectEndpoints({
       query: (q) => ({
         url: `/admin/deposits/preview?customerId=${encodeURIComponent(
           q.customerId,
-        )}&amount=${q.amount}`,
+        )}&amount=${q.amount}&isDemo=${q.isDemo}`,
         method: "GET",
       }),
     }),

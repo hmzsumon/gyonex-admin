@@ -158,6 +158,9 @@ export const NAV_ITEMS: NavItem[] = [
     section: "bottom",
   },
   {
+    key:"security-logs", label:"Security Logs", icon:Settings, href:"/security-logs",
+  },
+  {
     key: "rank-salary", label: "Rank & Salary", icon: Landmark, href: "/rank-salary",
   },
   {
