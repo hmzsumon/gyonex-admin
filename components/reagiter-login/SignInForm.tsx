@@ -9,12 +9,15 @@ import toast from "react-hot-toast";
 
 import { useLoginAdminMutation } from "@/redux/features/admin/adminApi";
 import Link from "next/link";
+import SignInTurnstile from "./SignInTurnstile";
 import { Button, Field, Input } from "./UI";
 import { signInSchema, type SignInValues } from "./schemas";
 
 const SignInForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
   const router = useRouter();
   const [loginAdmin, { isLoading }] = useLoginAdminMutation();
+  const [token, setToken] = useState<string | null>(null);
+  const [verification, setVerification] = useState(0);
   const [show, setShow] = useState(false);
 
   const {
@@ -28,14 +31,19 @@ const SignInForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
   });
 
   const submit = handleSubmit(async (values) => {
+    if (token === null || isLoading) return;
+    const turnstileToken = token;
+    setToken(null);
     const tId = toast.loading("Signing in...");
     try {
-      const res = await loginAdmin(values).unwrap();
+      await loginAdmin({ ...values, turnstileToken }).unwrap();
       toast.success("Signed in", { id: tId });
       onSuccess?.();
       router.push("/dashboard");
     } catch (e: any) {
-      toast.error(e?.data?.error || "Unable to sign in", { id: tId });
+      toast.error(e?.data?.message || e?.data?.error || "Unable to sign in", { id: tId });
+    } finally {
+      setVerification((value) => value + 1);
     }
   });
 
@@ -88,7 +96,8 @@ const SignInForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
         </Link>
       </Field>
 
-      <Button type="submit" disabled={isLoading} className="w-full">
+      <SignInTurnstile key={verification} action="admin_login" onToken={setToken} />
+      <Button type="submit" disabled={isLoading || token === null} className="w-full">
         {isLoading ? "Loading..." : "Continue"}
       </Button>
     </form>

@@ -84,9 +84,10 @@ export const adminApi = apiSlice.injectEndpoints({
 
     /* ────────── Admin Login Mutations ────────── */
     loginAdmin: builder.mutation<IUser, any>({
-      query: (body) => ({
+      query: ({ turnstileToken, ...body }) => ({
         url: "/admin/login",
         method: "POST",
+        headers: turnstileToken === undefined ? undefined : { "x-turnstile-token": turnstileToken },
         body,
       }),
     }),

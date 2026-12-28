@@ -33,7 +33,7 @@ type Widget = {
 type TurnstileWindow = Window & {turnstile?:Widget};
 let loading:Promise<Widget>|undefined;
 
-function loadWidget(){
+export function loadWidget(){
   const current=(window as TurnstileWindow).turnstile;
   if(current?.render) return Promise.resolve(current);
   if(loading) return loading;
@@ -66,13 +66,19 @@ export function actionForUrl(url:string){
   return protectedAction(path);
 }
 
+export function turnstileSiteKey() {
+  const key = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
+  const production = process.env.NODE_ENV === "production";
+  if (!key && !production && process.env.NEXT_PUBLIC_TURNSTILE_REQUIRED !== "true") return "";
+  if (!key || (production && /^[123]x0{10,}/.test(key))) throw new Error("Verification is not configured.");
+  return key;
+}
+
 export async function challenge(url:string,signal?:AbortSignal){
   const action=actionForUrl(url);
   if(!action)return "";
-  const sitekey=process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
-  const production=process.env.NODE_ENV==="production";
-  if(!sitekey && !production && process.env.NEXT_PUBLIC_TURNSTILE_REQUIRED!=="true")return "";
-  if(!sitekey || (production && /^([123])x0{10,}/.test(sitekey)))throw new Error("Verification is not configured.");
+  const sitekey=turnstileSiteKey();
+  if (!sitekey) return "";
   if(signal?.aborted)throw new Error("Verification cancelled");
   const widget=await loadWidget();
   if(signal?.aborted)throw new Error("Verification cancelled");

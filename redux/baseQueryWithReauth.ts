@@ -30,10 +30,11 @@ export const baseQueryWithReauth: BaseQueryFn<
       args.url.split("?")[0]==="/binance-trade/order" ||
       /\/(?:lucky\/buy|loans\/[^/]+\/repay)\/?(?:\?|$)/i.test(args.url));
   const key=financial ? globalThis.crypto.randomUUID() : undefined;
+  const preverified = typeof args !== "string" && new Headers(args.headers as HeadersInit).has("x-turnstile-token");
   const execute = async (code?:string) => {
     try {
       if(typeof args !== "string"){
-        const token=await challenge(args.url,api.signal);
+        const token=preverified ? "" : await challenge(args.url,api.signal);
         if(token||code||key){
           const headers=new Headers(args.headers as HeadersInit);
           if(key && !headers.has("Idempotency-Key"))headers.set("Idempotency-Key",key);
@@ -48,11 +49,11 @@ export const baseQueryWithReauth: BaseQueryFn<
     }
   };
   let result = await execute();
-  if (result.error?.status===403 && (result.error.data as {code?:string})?.code==="TURNSTILE_RETRY" && !api.signal.aborted) {
+  if (result.error?.status===403 && (result.error.data as {code?:string})?.code==="TURNSTILE_RETRY" && !api.signal.aborted && !preverified) {
     result=await execute();
   }
 
-  if (result.error && result.error.status === 401) {
+  if (result.error && result.error.status === 401 && !preverified) {
     // 🔄 try to get new access token
     console.warn("🔁 Access token expired. Trying refresh...");
     const refreshResult = await baseQuery("/refresh-token", api, extraOptions);
