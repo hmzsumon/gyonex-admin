@@ -8,7 +8,7 @@ import { useSelector } from "react-redux";
 
 import {apiSlice} from "@/redux/features/api/apiSlice";
 const verification=apiSlice.injectEndpoints({endpoints:b=>({
-  requestPinCode:b.mutation<unknown,string>({query:email=>({url:"/send-otp-to-email",method:"POST",body:{email}})}),
+  requestPinCode:b.mutation<unknown,string>({query:email=>({url:"/send-otp-to-email",method:"POST",body:{email,context:"set_new_pin"}})}),
   confirmPinCode:b.mutation<unknown,{email:string;otp:string}>({query:body=>({url:"/verify-otp",method:"POST",body:{...body,context:"set_new_pin"}})})
 })});
 export default function SetPinPage() {

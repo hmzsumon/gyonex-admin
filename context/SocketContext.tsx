@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useDispatch, useSelector } from 'react-redux';
+import baseUrl from "@/config/baseUrl";
 import socketUrl from '@/config/socketUrl'; // ✅ Use dedicated socket URL
 import { SocketUser } from '@/types';
 import { apiSlice } from '@/redux/features/api/apiSlice';
@@ -39,7 +40,20 @@ export const SocketContextProvider = ({
 		if (!user || !user._id) return;
 
 		// ✅ No token passed
-		const newSocket = io(socketUrl, {
+		let disposed = false;
+    let hasTicket = false;
+    const newSocket = io(socketUrl, {
+      auth: async (done) => {
+        try {
+          const response = await fetch(baseUrl + "/socket-ticket", {method:"POST", credentials:"include",cache:"no-store"});
+          if (response.ok) {
+            hasTicket = true;
+            return done({ticket:(await response.json()).ticket});
+          }
+        } catch { /* No private subscription without a verified session. */ }
+        hasTicket = false;
+        done({});
+      },
 			transports: ['websocket'],
 		});
 
@@ -50,13 +64,18 @@ export const SocketContextProvider = ({
 			setIsSocketConnected(true);
 		});
 
-		newSocket.on('disconnect', () => {
-			console.log('🔴 Socket disconnected');
-			setIsSocketConnected(false);
-		});
+		newSocket.on("disconnect", (reason) => {
+      if (!disposed && hasTicket && reason === "io server disconnect") {
+        // Obtain a fresh ticket on reconnect after expiry.
+        window.setTimeout(() => { if (!disposed) newSocket.connect(); }, 3000);
+      }
+      setIsSocketConnected(false);
+    });
+
 
 		return () => {
-			newSocket.disconnect();
+      disposed = true;
+      newSocket.disconnect();
 			setSocket(null);
 			setIsSocketConnected(false);
 		};

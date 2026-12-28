@@ -7,6 +7,8 @@ const nextConfig = {
   ...(process.env.NODE_ENV === "production"
     ? {
         env: {
+          // Cloudflare's public widget identifier for the two verified Gyonex hosts.
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "0x4AAAAAAHFaHlPTOoK11p7i",
           NEXT_PUBLIC_API_URL: "https://gyonex-api-4cd48039d86f.herokuapp.com/api/v1",
           NEXT_PUBLIC_API_BASE: "https://gyonex-api-4cd48039d86f.herokuapp.com",
         },
