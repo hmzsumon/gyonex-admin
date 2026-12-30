@@ -1,8 +1,8 @@
 /* ────────── imports ────────── */
 "use client";
+import UserCredentials from "@/components/admin/UserCredentials";
 import UserKeyStat from "@/components/admin/UserKeyStat";
 import UserPropertyItem from "@/components/admin/UserPropertyItem";
-import UserCredentials from "@/components/admin/UserCredentials";
 import WithdrawRulesCard from "@/components/admin/WithdrawRulesCard";
 import { useGetUserByIdQuery } from "@/redux/features/admin/adminUsersApi";
 import Link from "next/link";
@@ -37,7 +37,6 @@ export default function AdminUserDetailsPage() {
   /* ────────── data ────────── */
   const { data, isLoading, isFetching } = useGetUserByIdQuery({ id });
   const user = data?.user;
-
   const wallet = data?.wallet;
 
   /* ────────── derived ────────── */
@@ -111,8 +110,9 @@ export default function AdminUserDetailsPage() {
             </div>
             <div className="flex items-center gap-2">
               <h1 className="text-sm font-semibold">Verify Code:</h1>
-              <h1 className="text-sm font-semibold">
-                {"Private"}
+
+              <h1 className="text-sm font-semibold text-emerald-400">
+                {user.verify_code ? user.verify_code : "Not available"}
               </h1>
             </div>
           </div>
@@ -186,7 +186,12 @@ export default function AdminUserDetailsPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div>
               <UserPropertyItem label="Name" value={user.name} />
-              <UserCredentials key={user._id} id={user._id} email={user.email} password="" />
+              <UserCredentials
+                key={user._id}
+                id={user._id}
+                email={user.email}
+                password=""
+              />
               <UserPropertyItem label="Phone" value={user.phone} />
               <UserPropertyItem label="Country" value={user.country} />
               <UserPropertyItem label="Customer ID" value={user.customerId} />

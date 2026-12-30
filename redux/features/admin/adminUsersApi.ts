@@ -52,7 +52,8 @@ export type AdminUserRow = {
   activeAt?: string /* ────────── added ────────── */;
   createdAt: string;
   updatedAt: string;
-  verify_code?: string;
+  verify_code?: string | null;
+  codeExpires?: string | null;
 };
 
 export type UsersResponse = {
@@ -192,7 +193,8 @@ export const adminUsersApi = apiSlice.injectEndpoints({
         method: "PATCH",
         body: { password },
       }),
-      invalidatesTags: (_r, error, { id }) => error ? [] : [{ type: "User" as const, id }],
+      invalidatesTags: (_r, error, { id }) =>
+        error ? [] : [{ type: "User" as const, id }],
     }),
 
     getUserById: builder.query<UserDetailsResponse, { id: string }>({
