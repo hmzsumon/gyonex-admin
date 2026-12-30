@@ -1,5 +1,6 @@
 /* ────────── imports ────────── */
 "use client";
+import UserActions from "@/components/admin/UserActions";
 import UserCredentials from "@/components/admin/UserCredentials";
 import UserKeyStat from "@/components/admin/UserKeyStat";
 import UserPropertyItem from "@/components/admin/UserPropertyItem";
@@ -56,7 +57,7 @@ export default function AdminUserDetailsPage() {
   }, [user?.is_active]);
 
   /* ────────── loading fallback ────────── */
-  if (isLoading || isFetching) {
+  if (isLoading || (isFetching && !data)) {
     return (
       <main className="min-h-screen bg-[#0B0D12] text-[#E6E6E6]">
         <div className="mx-auto max-w-7xl p-6">
@@ -174,6 +175,10 @@ export default function AdminUserDetailsPage() {
             value={fmtCurrency(wallet?.totalEarning)}
           />
         </section>
+
+        {user.role === "user" && (
+          <UserActions key={user._id} user={user} locked={wallet?.remainingLoanAmount} />
+        )}
 
         {/* ────────── withdraw rules (admin controlled) ────────── */}
         <WithdrawRulesCard user={user} />

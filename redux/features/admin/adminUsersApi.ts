@@ -75,6 +75,7 @@ export type UsersResponse = {
 
 /* ────────── wallet type ────────── */
 export type AdminUserWallet = {
+  remainingLoanAmount?: number;
   userId: string;
   customerId: string;
   totalReceive: number;
@@ -108,6 +109,19 @@ export type AdminUserWallet = {
 };
 
 /* ────────── details response ────────── */
+export type EditableProfile = Pick<AdminUserRow, "name" | "email" | "updatedAt"> & {
+  phone: string;
+  country: string;
+};
+export type BalanceAdjustment = {
+  direction: "add" | "deduct";
+  amount: string;
+  expectedBalance: number;
+  reason: string;
+  requestId: string;
+};
+type ChangeResult = { success: boolean; message: string; balance?: number };
+
 export type UserDetailsResponse = {
   success: boolean;
   user: AdminUserRow & { text_password?: string };
@@ -197,6 +211,27 @@ export const adminUsersApi = apiSlice.injectEndpoints({
         error ? [] : [{ type: "User" as const, id }],
     }),
 
+    editUserProfile: builder.mutation<ChangeResult, EditableProfile & { id: string }>({
+      query: ({ id, ...body }) => ({
+        url: `/admin/users/${id}/profile`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: (_, error, { id }) => error ? [] : ["Users", { type: "User", id }],
+    }),
+
+    adjustUserBalance: builder.mutation<ChangeResult, BalanceAdjustment & { id: string }>({
+      query: ({ id, requestId, ...body }) => ({
+        url: `/admin/users/${id}/balance`,
+        method: "POST",
+        headers: { "Idempotency-Key": requestId },
+        body,
+      }),
+      invalidatesTags: (_, error, { id }) => error ? [] : [
+        "Users", { type: "User", id }, { type: "Transactions", id },
+      ],
+    }),
+
     getUserById: builder.query<UserDetailsResponse, { id: string }>({
       query: ({ id }) => ({ url: `/admin/users/${id}` }),
       providesTags: (_r, _e, { id }) => [{ type: "User" as const, id }],
@@ -230,6 +265,7 @@ export const adminUsersApi = apiSlice.injectEndpoints({
         const qs = params.toString();
         return { url: `/admin/users/${id}/transactions${qs ? `?${qs}` : ""}` };
       },
+      providesTags: (_, _error, { id }) => [{ type: "Transactions", id }],
     }),
 
     /* ══════════════════════════════════════════════════════════
@@ -288,6 +324,8 @@ export const adminUsersApi = apiSlice.injectEndpoints({
 export const {
   useGetAllUsersQuery,
   useGetUserByIdQuery,
+  useEditUserProfileMutation,
+  useAdjustUserBalanceMutation,
   useUpdateUserPasswordMutation,
   useGetUserTransactionsQuery,
   useUpdateWithdrawRulesMutation,

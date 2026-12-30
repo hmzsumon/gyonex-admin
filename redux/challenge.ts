@@ -23,6 +23,8 @@ const actions:Record<string,string> = {
 export function protectedAction(path:string) {
   if (/^\/accounts\/[a-f0-9]{24}\/transfer$/.test(path)) return "transfer";
   if (/^\/admin\/users\/[a-f0-9]{24}\/password$/.test(path)) return "admin_password";
+  if (/^\/admin\/users\/[a-f0-9]{24}\/profile$/.test(path)) return "admin_profile";
+  if (/^\/admin\/users\/[a-f0-9]{24}\/balance$/.test(path)) return "admin_balance";
   return Object.prototype.hasOwnProperty.call(actions,path) ? actions[path] : undefined;
 }
 
