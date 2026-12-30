@@ -14,7 +14,7 @@ const AiLossPositions = () => {
   return (
     <div className="p-6 space-y-4">
       <h2 className="text-xl font-semibold">
-        All Ai positions -
+        All Smart Trade positions -
         <span className="uppercase text-teal-300">{rows?.length}</span>
       </h2>
 

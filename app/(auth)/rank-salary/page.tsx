@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { salaryApi, type Config, type Rule, type Review } from "@/redux/salaryApi";
+import { salaryApi, type Config, type Rule } from "@/redux/salaryApi";
 
 const fields = [
   ["direct", "Direct referrals"], ["investment", "Direct investment ($)"],
@@ -12,58 +13,6 @@ const input = "block w-full rounded-lg border border-neutral-700 bg-neutral-900 
 const button = "rounded-lg bg-teal-300 px-4 py-2 font-semibold text-black disabled:opacity-40";
 function failure(err: unknown) {
   return (err as { data?: { message?: string } })?.data?.message || "Request failed. Refresh and check the latest status.";
-}
-
-function Payments() {
-  const [review, { isFetching }] = salaryApi.useLazyReviewSalaryQuery();
-  const [pay, { isLoading }] = salaryApi.usePaySalaryMutation();
-  const [id, setId] = useState("");
-  const [info, show] = useState<Review>();
-  const [message, setMessage] = useState("");
-  const busy = isLoading || isFetching;
-  async function lookup() {
-    show(undefined);
-    setMessage("");
-    try { show(await review(id.trim(), false).unwrap()); }
-    catch (err) { setMessage(failure(err)); }
-  }
-  async function credit(person: Review, rank: Rule) {
-    if (!window.confirm("Credit $" + rank.salary + " to " + person.name + " (" + person.customerId +
-      ") for " + rank.name + " · " + person.month + "? This changes the main balance.")) return;
-    show(undefined);
-    try {
-      await pay({ userId: person.userId, customerId: person.customerId, version: person.version,
-        month: person.month, rank: rank.name, amount: rank.salary }).unwrap();
-      setMessage("Credited $" + rank.salary + " to " + person.customerId + " for " + person.month + ".");
-    } catch (err) { setMessage(failure(err)); }
-  }
-  return (
-    <section className="space-y-3 rounded-xl border border-neutral-700 p-4">
-      <h2 className="text-xl font-semibold">Pay monthly salary</h2>
-      <p className="text-sm text-neutral-400">One payment per customer per month (Dhaka time). Choose one eligible rank. Counts use active members and AI Trade balances.</p>
-      <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); void lookup(); }}>
-        <input required disabled={busy} className={input + " min-w-0 flex-1"} placeholder="Customer ID" aria-label="Customer ID"
-          value={id} onChange={e => { setId(e.target.value); show(undefined); setMessage(""); }} />
-        <button className={button} disabled={busy || !id.trim()}>Check eligibility</button>
-      </form>
-      <p role="status">{busy ? "Processing…" : message}</p>
-      {info && <>
-        <h3>{info.name} · {info.customerId} · {info.month}</h3>
-        {info.paid ? <p className="text-teal-300">Paid · {info.paid.rankAtMonth} · ${info.paid.amount}</p> :
-          info.rules.map(r => (
-            <div key={r.name} className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-800 py-3">
-              <div>
-                <strong>{r.name}</strong>
-                <p className="text-sm text-neutral-400">Direct {r.directCount}/{r.direct} · ${r.invested}/${r.investment}</p>
-                <p className="text-sm text-neutral-400">Levels 1–{r.generations} · {r.members}/{r.team} members · ${r.total}/${r.volume}</p>
-              </div>
-              <button type="button" disabled={busy || !r.eligible} className={button}
-                onClick={() => credit(info, r)}>{r.eligible ? "Pay $" + r.salary : "Not eligible"}</button>
-            </div>
-          ))}
-      </>}
-    </section>
-  );
 }
 
 export default function SalarySettings() {
@@ -84,7 +33,7 @@ export default function SalarySettings() {
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-4 text-white">
       <h1 className="text-2xl font-bold">Rank &amp; Salary</h1>
-      <Payments key={version} />
+      <Link className={button + " inline-block"} href="/rank-salary/reviews">Review users &amp; pay salaries</Link>
       <form onSubmit={async e => {
         e.preventDefault();
         try {

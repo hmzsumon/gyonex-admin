@@ -197,7 +197,7 @@ export default function ConfirmTradeDrawer({
           })
         );
       } else {
-        // 🟢 normal ai trade (আগের মতো)
+        // 🟢 normal Smart Trade (আগের মতো)
         const res = await place({
           accountId: account._id,
           symbol,

@@ -42,7 +42,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     key: "ai-accounts",
-    label: "Ai Accounts",
+    label: "Smart Trade Accounts",
     icon: Bot,
     href: "/ai-accounts",
     children: [
@@ -110,7 +110,7 @@ export const NAV_ITEMS: NavItem[] = [
       },
 
       {
-        label: "Ai Loss Positions",
+        label: "Smart Trade Loss Positions",
         href: "/ai-loss-positions",
       },
     ],
@@ -162,6 +162,9 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     key: "rank-salary", label: "Rank & Salary", icon: Landmark, href: "/rank-salary",
+  },
+  {
+    key: "salary-reviews", label: "Salary Reviews", icon: Landmark, href: "/rank-salary/reviews",
   },
   {
     key: "support",

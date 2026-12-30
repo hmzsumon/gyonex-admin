@@ -163,11 +163,11 @@ export default function AdminUserDetailsPage() {
             value={fmtCurrency(wallet?.totalWithdraw)}
           />
           <UserKeyStat
-            label="AI Trade Balance"
+            label="Smart Trade Balance"
             value={fmtCurrency(wallet?.totalAiTradeBalance)}
           />
           <UserKeyStat
-            label="AI Trade P&L"
+            label="Smart Trade P&L"
             value={fmtCurrency(wallet?.totalAiTradeProfit)}
           />
           <UserKeyStat
@@ -243,7 +243,7 @@ export default function AdminUserDetailsPage() {
                 }`}
               />
               <UserPropertyItem
-                label="AI Trade Active"
+                label="Smart Trade Active"
                 value={String(user.is_active_aiTrade)}
               />
               <UserPropertyItem
@@ -341,7 +341,7 @@ export default function AdminUserDetailsPage() {
                   value={fmtCurrency(wallet.totalCommission)}
                 />
                 <UserPropertyItem
-                  label="AI Trade Commission"
+                  label="Smart Trade Commission"
                   value={fmtCurrency(wallet.totalAiTradeCommission)}
                 />
                 <UserPropertyItem

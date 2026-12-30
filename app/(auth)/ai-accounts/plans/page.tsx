@@ -1,7 +1,7 @@
 "use client";
 
 /* ──────────────────────────────────────────────────────────────────────────
-   Manage AI Plans — list / create / edit / delete AI plans.
+   Manage Smart Trade Plans — list / create / edit / delete Smart Trade plans.
    Creating a plan auto-activates one account for the admin who created it
    (admin-only — never applies to regular users).
 ────────────────────────────────────────────────────────────────────────── */
@@ -180,7 +180,7 @@ export default function ManageAiPlansPage() {
           <div>
             <h1 className="flex items-center gap-2 text-2xl font-bold">
               <Bot className="h-6 w-6 text-emerald-400" />
-              Manage AI Plans
+              Manage Smart Trade Plans
             </h1>
             <p className="mt-1 text-sm text-neutral-400">
               Change price / name, add new plans, or delete unused ones.

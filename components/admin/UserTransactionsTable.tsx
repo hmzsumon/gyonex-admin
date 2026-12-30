@@ -10,6 +10,7 @@ import {
 import { useMemo } from "react";
 
 /* ────────── helpers ────────── */
+const tradeLabel = (value?: string) => (value ?? "").replace(/\bai(?:\s+trade)?\b/gi, "Smart Trade");
 const fmtCurrency = (n?: number) =>
   Number(n ?? 0).toLocaleString("en-US", {
     style: "currency",
@@ -29,8 +30,8 @@ const columns: GridColDef<AdminTransactionRow>[] = [
     renderCell: (p: GridRenderCellParams<AdminTransactionRow>) =>
       fmtCurrency(p?.row?.amount ?? 0),
   },
-  { field: "purpose", headerName: "Purpose", width: 200 },
-  { field: "description", headerName: "Description", width: 300 },
+  { field: "purpose", headerName: "Purpose", width: 200, renderCell: p => tradeLabel(p.value) },
+  { field: "description", headerName: "Description", width: 300, renderCell: p => tradeLabel(p.value) },
   {
     field: "isCashIn",
     headerName: "Cash In",

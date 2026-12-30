@@ -112,13 +112,13 @@ export default function AdminDashboardPage() {
             accent={<Users className="h-5 w-5 text-white/50" />}
           />
           <MetricCard
-            title="AI Trade Profit"
+            title="Smart Trade Profit"
             value={formatCurrency(d?.totalAiTradeProfit || 0)}
             subtitle={d?.todayAiTradeProfit ? `+${formatCurrency(d.todayAiTradeProfit)} today` : undefined}
             accent={<TrendingUp className="h-5 w-5 text-emerald-400" />}
           />
           <MetricCard
-            title="AI Trade Commission"
+            title="Smart Trade Commission"
             value={formatCurrency(d?.totalAiTradeCommission || 0)}
             accent={<TrendingUp className="h-5 w-5 text-emerald-400" />}
           />
@@ -164,7 +164,7 @@ export default function AdminDashboardPage() {
             <p className="mb-3 text-sm text-white/60">Other totals</p>
             <div className="space-y-2.5 text-sm">
               <Row label="Live trade balance" value={formatCurrency(d?.totalLiveTradeBalance || 0)} />
-              <Row label="AI trade balance" value={formatCurrency(d?.totalAiTradeBalance || 0)} />
+              <Row label="Smart Trade balance" value={formatCurrency(d?.totalAiTradeBalance || 0)} />
               <Row label="Staking system cut" value={formatCurrency(d?.stakingSystemCutTotal || 0)} />
               <Row label="Withdrawal fees collected" value={formatCurrency(d?.totalWithdrawFee || 0)} />
             </div>

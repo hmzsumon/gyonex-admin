@@ -11,7 +11,7 @@ import Container from "./Container";
 import SectionTitle from "./SectionTitle";
 
 const items = [
-  { title: "Can trade manually and can also do AI robot trade", img: trade1 },
+  { title: "Manual trading and Smart Trade", img: trade1 },
   { title: "Capitalice Affiliate Guide & Program", img: trade2 },
   { title: "Instant withdrawals: fast and convenient processing", img: trade3 },
 ];

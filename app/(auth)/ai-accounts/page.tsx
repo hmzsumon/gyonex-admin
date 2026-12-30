@@ -1,5 +1,5 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   AI Accounts Page
+   Smart Trade Accounts Page
 ────────────────────────────────────────────────────────────────────────── */
 "use client";
 
@@ -29,8 +29,8 @@ export default function AiAccountsPage() {
   const dbPlans = plansRes?.items ?? [];
   const accounts = accountsRes?.items ?? [];
 
-  console.log("AI Plans:", dbPlans);
-  console.log("AI Accounts:", accounts);
+  console.log("Smart Trade Plans:", dbPlans);
+  console.log("Smart Trade Accounts:", accounts);
 
   const planCounts = useMemo(() => {
     const map: Record<string, number> = {};
@@ -67,9 +67,9 @@ export default function AiAccountsPage() {
     <div className="min-h-screen bg-[#0b0e11] text-white">
       <div className="mx-auto max-w-6xl px-4 pb-24">
         <div className="sticky top-0 z-10 bg-gradient-to-b from-[#0b0e11] via-[#0b0e11] to-transparent pt-6 pb-4">
-          <h1 className="text-3xl font-bold">AI Accounts</h1>
+          <h1 className="text-3xl font-bold">Smart Trade Accounts</h1>
           <p className="mt-1 text-sm opacity-70">
-            Pick a plan to start trading with AI-managed accounts.
+            Pick a plan to start trading with Smart Trade accounts.
           </p>
         </div>
 
@@ -80,14 +80,14 @@ export default function AiAccountsPage() {
         {/* ────────── loading state ────────── */}
         {isLoading && (
           <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-6 text-sm text-neutral-400">
-            Loading AI plans...
+            Loading Smart Trade plans...
           </div>
         )}
 
         {/* ────────── empty state ────────── */}
         {!isLoading && plans.length === 0 && (
           <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-6 text-sm text-red-400">
-            No AI plans found
+            No Smart Trade plans found
           </div>
         )}
 
